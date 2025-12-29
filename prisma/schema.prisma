@@ -1,0 +1,31 @@
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Article {
+  id          String   @id @default(uuid())
+  title       String
+  platform    String   @default("Medium") // Medium, Twitter
+  url         String?
+  status      String   @default("DRAFT") // DRAFT, PUBLISHED, FAILED
+  views       Int      @default(0)
+  earnings    Float    @default(0.0)
+  postedAt    DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Trend {
+  id        String   @id @default(uuid())
+  keyword   String   @unique
+  volume    String
+  scrapedAt DateTime @default(now())
+}

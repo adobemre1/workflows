@@ -1,0 +1,61 @@
+2025/12/29-14:44:44.297 739c Reusing MANIFEST C:\Users\ECY\Desktop\eCy\revenue-engine\.wwebjs_auth\session\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/12/29-14:44:44.298 739c Recovering log #1163
+2025/12/29-14:44:44.446 739c Reusing old log C:\Users\ECY\Desktop\eCy\revenue-engine\.wwebjs_auth\session\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/001163.log 
+2025/12/29-14:44:46.384 56f0 Level-0 table #1189: started
+2025/12/29-14:44:46.413 56f0 Level-0 table #1189: 650397 bytes OK
+2025/12/29-14:44:46.437 56f0 Delete type=0 #1163
+2025/12/29-14:44:46.442 3af0 Manual compaction at level-0 from '\x00I\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00J\x00\x00\x00' @ 0 : 0; will stop at '\x00I\x00\x00\x05' @ 3844285 : 1
+2025/12/29-14:44:46.449 3af0 Compacting 1@0 + 0@1 files
+2025/12/29-14:44:46.522 3af0 Generated table #1190@0: 16233 keys, 307270 bytes
+2025/12/29-14:44:46.525 3af0 Generated table #1191@0: 92 keys, 7338 bytes
+2025/12/29-14:44:46.525 3af0 Compacted 1@0 + 0@1 files => 314608 bytes
+2025/12/29-14:44:46.527 3af0 compacted to: files[ 0 2 20 0 0 0 0 ]
+2025/12/29-14:44:46.528 3af0 Delete type=2 #1189
+2025/12/29-14:44:46.528 3af0 Manual compaction at level-0 from '\x00I\x00\x00\x05' @ 3844285 : 1 .. '\x00J\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/12/29-14:44:46.593 3af0 Compacting 1@1 + 10@2 files
+2025/12/29-14:44:46.729 3af0 Generated table #1192@1: 68215 keys, 2238790 bytes
+2025/12/29-14:44:46.835 3af0 Generated table #1193@1: 48727 keys, 2203733 bytes
+2025/12/29-14:44:46.912 3af0 Generated table #1194@1: 30528 keys, 2185104 bytes
+2025/12/29-14:44:46.951 3af0 Generated table #1195@1: 2329 keys, 2154315 bytes
+2025/12/29-14:44:46.995 3af0 Generated table #1196@1: 2994 keys, 2163370 bytes
+2025/12/29-14:44:47.033 3af0 Generated table #1197@1: 2431 keys, 2154580 bytes
+2025/12/29-14:44:47.071 3af0 Generated table #1198@1: 2788 keys, 2150003 bytes
+2025/12/29-14:44:47.158 3af0 Generated table #1199@1: 27796 keys, 2248183 bytes
+2025/12/29-14:44:47.247 3af0 Generated table #1200@1: 24932 keys, 2233563 bytes
+2025/12/29-14:44:47.339 3af0 Generated table #1201@1: 33613 keys, 2273177 bytes
+2025/12/29-14:44:47.346 3af0 Generated table #1202@1: 465 keys, 80729 bytes
+2025/12/29-14:44:47.346 3af0 Compacted 1@1 + 10@2 files => 22085547 bytes
+2025/12/29-14:44:47.348 3af0 compacted to: files[ 0 1 21 0 0 0 0 ]
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1167
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1168
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1169
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1170
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1171
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1172
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1173
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1174
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1175
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1176
+2025/12/29-14:44:47.349 3af0 Delete type=2 #1190
+2025/12/29-14:44:52.265 3af0 Compacting 1@1 + 9@2 files
+2025/12/29-14:44:52.328 3af0 Generated table #1203@1: 9597 keys, 2166890 bytes
+2025/12/29-14:44:52.374 3af0 Generated table #1204@1: 4131 keys, 2121944 bytes
+2025/12/29-14:44:52.458 3af0 Generated table #1205@1: 45520 keys, 2176110 bytes
+2025/12/29-14:44:52.591 3af0 Generated table #1206@1: 100170 keys, 2250946 bytes
+2025/12/29-14:44:52.742 3af0 Generated table #1207@1: 100726 keys, 2250887 bytes
+2025/12/29-14:44:52.880 3af0 Generated table #1208@1: 100082 keys, 2250484 bytes
+2025/12/29-14:44:53.018 3af0 Generated table #1209@1: 100443 keys, 2250824 bytes
+2025/12/29-14:44:53.159 3af0 Generated table #1210@1: 100373 keys, 2252094 bytes
+2025/12/29-14:44:53.171 3af0 Generated table #1211@1: 4864 keys, 127443 bytes
+2025/12/29-14:44:53.171 3af0 Compacted 1@1 + 9@2 files => 17847622 bytes
+2025/12/29-14:44:53.173 3af0 compacted to: files[ 0 0 21 0 0 0 0 ]
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1178
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1179
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1180
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1181
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1182
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1183
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1184
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1185
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1186
+2025/12/29-14:44:53.173 3af0 Delete type=2 #1191

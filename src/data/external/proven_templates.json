@@ -1,0 +1,22 @@
+[
+    {
+        "strategy_name": "Controversial_Take",
+        "description": "State a widely held belief and explain why it is wrong.",
+        "template": "Why {keyword} is a Scam (And What to Do Instead)"
+    },
+    {
+        "strategy_name": "Listicle_Odd_Number",
+        "description": "Lists with odd numbers perform 20% better than even numbers.",
+        "template": "7 {keyword} Hacks You Determine Your Financial Future"
+    },
+    {
+        "strategy_name": "Personal_Failure_Story",
+        "description": "Admitting failure builds trust and curiosity.",
+        "template": "I Lost Everything with {keyword}. Here is What I Learned."
+    },
+    {
+        "strategy_name": "The_Ultimate_Guide",
+        "description": "A comprehensive guide implies immense value.",
+        "template": "The Ultimate Guide to {keyword} in 2025"
+    }
+]

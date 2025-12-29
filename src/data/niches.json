@@ -1,0 +1,30 @@
+[
+    {
+        "niche": "Technology & AI",
+        "keywords": [
+            "Artificial Intelligence",
+            "ChatGPT",
+            "Future of Work",
+            "Automation"
+        ],
+        "hooks": [
+            "Why {keyword} will change everything in 2025",
+            "The dark side of {keyword} nobody talks about",
+            "How to make money with {keyword} (Step by Step)"
+        ]
+    },
+    {
+        "niche": "Finance & Crypto",
+        "keywords": [
+            "Bitcoin",
+            "Passive Income",
+            "Side Hustle",
+            "Investing"
+        ],
+        "hooks": [
+            "Stop doing this if you want to get rich with {keyword}",
+            "The 100x Strategy for {keyword}",
+            "My {keyword} mistake that cost me $1,000"
+        ]
+    }
+]

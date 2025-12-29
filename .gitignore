@@ -1,0 +1,33 @@
+
+# Dependencies
+node_modules/
+dist/
+
+# Env & Secrets
+.env
+*.local
+credentials.json
+token.json
+
+# Browser Sessions (Security Critical)
+user_data/
+.puppeteer-data/
+
+# Video Processing Output
+output/youtube/raw/*
+output/youtube/edited/*
+output/youtube/shorts/*
+!output/youtube/raw/.gitkeep
+!output/youtube/edited/.gitkeep
+!output/youtube/shorts/.gitkeep
+
+# Logs & Temp
+logs/
+*.log
+npm-debug.log*
+.eslintcache
+
+# OS Specific
+.DS_Store
+Thumbs.db
+node_modules

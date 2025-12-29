@@ -30,4 +30,16 @@ npm-debug.log*
 # OS Specific
 .DS_Store
 Thumbs.db
+
+# Databases & Local Data
+*.db
+*.sqlite
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Debug Artifacts
+/*.png
+v8_supreme_error_*.png
+supreme_error_*.png
+v7_seo_error_*.png
 node_modules

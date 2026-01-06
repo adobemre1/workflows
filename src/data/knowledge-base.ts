@@ -32,6 +32,10 @@ export class KnowledgeBase {
         }
     }
 
+    getHookForKeyword(keyword: string): string {
+        return this.getSmartTitle(keyword);
+    }
+
     getSmartTitle(keyword: string): string {
         if (this.templates.length === 0) return `${keyword}: What You Need to Know`;
 

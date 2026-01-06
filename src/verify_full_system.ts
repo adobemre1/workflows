@@ -1,6 +1,7 @@
 
+
 import { RevenueEngine } from './core/revenue-engine';
-import { SimpleSQLite } from './database/simple-sqlite';
+import { SQLiteDatabase } from './database/sqlite';
 import { RevenueTracker } from './analytics/revenue-tracker';
 import { logger } from './utils/logger';
 import dotenv from 'dotenv';
@@ -12,7 +13,7 @@ async function runTest() {
     logger.info('🧪 Starting Permanent Solution Test...');
 
     // 1. Database Setup
-    const db = new SimpleSQLite('./revenue.db');
+    const db = new SQLiteDatabase('./revenue.db');
     await db.initialize();
 
     // Clean previous test data

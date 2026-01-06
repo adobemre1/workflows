@@ -2,10 +2,13 @@ import OpenAI from 'openai';
 import { logger } from '../utils/logger';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { ROLES, MASTER_PROMPTS, getSystemPersona } from '../ai/master-prompts';
 
 const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
 });
+
+const DEFAULT_MODEL = process.env.OPENAI_MODEL || "gpt-4-turbo-preview";
 
 export interface ContentPiece {
     type: 'article' | 'video_script' | 'social_post';
@@ -37,24 +40,16 @@ export class ContentGenerationAgent {
     }
 
     private async researchTrendingTopics(mainTopic: string): Promise<string[]> {
-        const prompt = `Generate 30 trending subtopics related to: ${mainTopic}
-    
-    Requirements:
-    - SEO-friendly topics
-    - Evergreen content ideas
-    - High engagement potential
-    - Diverse angles
-    
-    Return as a numbered list.`;
+        const prompt = MASTER_PROMPTS[ROLES.STRATEGIST].task_research(mainTopic);
 
-        const response = await openai.chat.completions.create({
-            model: "gpt-4-turbo-preview",
+        const response = await this.retry(() => openai.chat.completions.create({
+            model: DEFAULT_MODEL,
             messages: [
-                { role: "system", content: "You are a content strategist." },
+                { role: "system", content: getSystemPersona('STRATEGIST') },
                 { role: "user", content: prompt }
             ],
             max_tokens: 1000,
-        });
+        }));
 
         const topics = response.choices[0].message.content
             ?.split('\n')
@@ -68,28 +63,16 @@ export class ContentGenerationAgent {
     async generateArticle(topic: string): Promise<ContentPiece> {
         logger.info(`Generating article: ${topic}`);
 
-        const prompt = `Write a comprehensive, SEO-optimized article about: ${topic}
-    
-    Structure:
-    1. Compelling title
-    2. Hook opening
-    3. Problem statement
-    4. Solution/Value delivery
-    5. Actionable steps
-    6. Conclusion with CTA
-    
-    Length: 1500+ words
-    Tone: Professional, engaging
-    SEO: Natural keyword integration`;
+        const prompt = MASTER_PROMPTS[ROLES.WRITER].task_article(topic);
 
-        const response = await openai.chat.completions.create({
-            model: "gpt-4-turbo-preview",
+        const response = await this.retry(() => openai.chat.completions.create({
+            model: DEFAULT_MODEL,
             messages: [
-                { role: "system", content: "You are an expert content writer optimizing for SEO and engagement." },
+                { role: "system", content: getSystemPersona('WRITER') },
                 { role: "user", content: prompt }
             ],
             max_tokens: 4000,
-        });
+        }));
 
         const content = response.choices[0].message.content || '';
 
@@ -113,24 +96,16 @@ export class ContentGenerationAgent {
     }
 
     async generateVideoScript(topic: string): Promise<ContentPiece> {
-        const prompt = `Create a YouTube Shorts script (60 seconds) about: ${topic}
-    
-    Format:
-    - Hook (0-3s): Attention grabber
-    - Problem (3-15s): Pain point
-    - Solution (15-45s): Value delivery
-    - CTA (45-60s): Action step
-    
-    Make it punchy and visual-friendly.`;
+        const prompt = MASTER_PROMPTS[ROLES.SCRIPTWRITER].task_shorts(topic);
 
-        const response = await openai.chat.completions.create({
-            model: "gpt-4-turbo-preview",
+        const response = await this.retry(() => openai.chat.completions.create({
+            model: DEFAULT_MODEL,
             messages: [
-                { role: "system", content: "You are a viral video scriptwriter." },
+                { role: "system", content: getSystemPersona('SCRIPTWRITER') },
                 { role: "user", content: prompt }
             ],
             max_tokens: 500,
-        });
+        }));
 
         return {
             type: 'video_script',
@@ -144,11 +119,11 @@ export class ContentGenerationAgent {
         const prompt = `Generate 5 SEO-optimized tags for: ${topic}
     Return only the tags, comma-separated.`;
 
-        const response = await openai.chat.completions.create({
-            model: "gpt-4-turbo-preview",
+        const response = await this.retry(() => openai.chat.completions.create({
+            model: DEFAULT_MODEL,
             messages: [{ role: "user", content: prompt }],
             max_tokens: 100,
-        });
+        }));
 
         return response.choices[0].message.content
             ?.split(',')
@@ -176,5 +151,16 @@ Generated: ${content.metadata?.generatedAt || new Date().toISOString()}
         logger.info(`Content saved: ${filepath}`);
 
         return filepath;
+    }
+
+    private async retry<T>(operation: () => Promise<T>, retries = 3, delay = 1000): Promise<T> {
+        try {
+            return await operation();
+        } catch (error) {
+            if (retries <= 0) throw error;
+            logger.warn(`Operation failed, retrying... (${retries} attempts left). Error: ${error instanceof Error ? error.message : String(error)}`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            return this.retry(operation, retries - 1, delay * 2);
+        }
     }
 }

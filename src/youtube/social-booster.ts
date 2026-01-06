@@ -14,9 +14,13 @@ export class YouTubeSocialBooster {
     async boostVideo(videoUrl: string, title: string) {
         logger.info(`🚀 SUPREME BOOST STARTED: Sharing "${title}" to social channels...`);
 
-        const message = `🔥 NEW SUPREME VIRAL SHORT! 🔥\n\nTitle: ${title}\nWatch now: ${videoUrl}\n\n#trending #shorts #viral`;
-
         try {
+            // Use FREE AI (Social Mogul) to write the post
+            const socialPosts = await import('../ai/free-provider').then(m => m.freeAI.generateSocialContent(title, 1));
+            const aiPost = socialPosts[0] || `🔥 NEW VIRAL SHORT!\n${title}`;
+
+            const message = `${aiPost}\n\n📺 Watch: ${videoUrl}\n#supreme #viral`;
+
             await this.notifier.sendCustomMessage(message);
             logger.info('✅ SUPREME BOOST COMPLETE: Broadcast sent.');
         } catch (error) {

@@ -2,13 +2,17 @@ import cron from 'node-cron';
 import { telegram } from '../notifications/telegram';
 import { logger } from '../utils/logger';
 
+import { RevenueTracker } from '../analytics/revenue-tracker';
+
 export class StatusReporter {
     private startTime: Date;
     private checkCount: number = 0;
     private lastOrderCheck: Date | null = null;
+    private tracker?: RevenueTracker;
 
-    constructor() {
+    constructor(tracker?: RevenueTracker) {
         this.startTime = new Date();
+        this.tracker = tracker;
     }
 
     async start(): Promise<void> {
@@ -28,6 +32,21 @@ export class StatusReporter {
         const uptime = this.getUptime();
         const now = new Date().toLocaleTimeString('tr-TR');
 
+        let stats = {
+            today: { orders: 0, revenue: 0 },
+            thisWeek: { revenue: 0 },
+            thisMonth: { totalRevenue: 0 }
+        };
+
+        if (this.tracker) {
+            try {
+                // @ts-ignore
+                stats = await this.tracker.getStats();
+            } catch (e) {
+                logger.error('Failed to fetch stats for report', e);
+            }
+        }
+
         const report = `
 📊 *SİSTEM DURUMU RAPORU*
 ⏰ Saat: ${now}
@@ -43,14 +62,14 @@ export class StatusReporter {
 • Durum: ✅ Aktif
 
 📦 *Sipariş Takibi*
-• Aktif Siparişler: 0
+• Aktif Siparişler: ${stats.today.orders}
 • Bekleyen: 0
 • Son Kontrol: ${this.lastOrderCheck?.toLocaleTimeString('tr-TR') || 'Henüz yok'}
 
 💰 *Gelir*
-• Bugün: $0
-• Bu Hafta: $0
-• Toplam: $0
+• Bugün: $${stats.today.revenue}
+• Bu Hafta: $${stats.thisWeek.revenue}
+• Toplam: $${stats.thisMonth.totalRevenue}
 
 ⚡ *Sonraki Kontrol*
 5 dakika sonra...

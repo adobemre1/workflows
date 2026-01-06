@@ -1,6 +1,6 @@
 
 import { RevenueTracker } from './analytics/revenue-tracker';
-import { SimpleSQLite } from './database/simple-sqlite';
+import { SQLiteDatabase } from './database/sqlite';
 import { advancedBot } from './notifications/advanced-telegram';
 import { logger } from './utils/logger';
 import { langChainProvider } from './ai/langchain-provider';
@@ -17,7 +17,7 @@ async function verifyAll() {
 
     // Init Logic
     logger.info('⚙️  Initializing Components...');
-    const db = new SimpleSQLite('./revenue.db');
+    const db = new SQLiteDatabase('./revenue.db');
     await db.initialize();
     await advancedBot.start();
     const tracker = new RevenueTracker(db);

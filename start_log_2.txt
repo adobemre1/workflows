@@ -1,0 +1,93 @@
+[07:07:53] [32mINFO[39m: [36mÔä╣´©Å  Telegram disabled (no token/chatId)[39m
+[07:07:55] [32mINFO[39m: [36m­şğá LangChain Provider Initialized (Llama 3.3)[39m
+[07:07:55] [32mINFO[39m: [36mÔä╣´©Å  WhatsApp disabled[39m
+[07:07:55] [32mINFO[39m: [36mÔä╣´©Å  Discord disabled[39m
+[07:07:55] [32mINFO[39m: [36m­şğá LangChain Provider Initialized (Llama 3.3)[39m
+[07:07:55] [32mINFO[39m: [36m­şÜÇ Starting eCy Revenue Engine...[39m
+[07:07:55] [32mINFO[39m: [36mSQLite database initialized: ./revenue.db[39m
+[07:07:55] [32mINFO[39m: [36mLogService persistence active[39m
+[07:07:55] [32mINFO[39m: [36m­şÜÇ Initializing Revenue Engine...
+[39m
+[07:07:55] [32mINFO[39m: [36m­ş®║ Running Environment Health Check...[39m
+[07:07:55] [33mWARN[39m: [36mÔÜá´©Å Missing Environment Variable: PEXELS_API_KEY[39m
+[07:07:55] [33mWARN[39m: [36m­şÜ¿ System Environment: DEGRADED (Check .env)[39m
+[07:07:55] [32mINFO[39m: [36mCreating database schema...[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à Database schema created[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à Database: Connected[39m
+[07:07:55] [32mINFO[39m: [36m­şøí´©Å AutoRecoveryManager: Activated. Monitoring for failed assets...[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à Telegram: Starting advanced bot...[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à Advanced Telegram bot initialized[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à API Server: http://localhost:3001[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à Revenue Engine: Ready
+[39m
+[07:07:55] [32mINFO[39m: [36m­şôè Starting services...
+[39m
+[07:07:55] [32mINFO[39m: [36mStarting status reporter (every 5 minutes)...[39m
+[07:07:55] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à Status report sent (#1)[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à Status Reporter: Started (every 5 minutes)[39m
+[07:07:55] [32mINFO[39m: [36m
+==================================================[39m
+[07:07:55] [32mINFO[39m: [36m­şÄë REVENUE ENGINE IS RUNNING![39m
+[07:07:55] [32mINFO[39m: [36m==================================================[39m
+[07:07:55] [32mINFO[39m: [36m
+­şô▒ Telegram: Interactive commands active[39m
+[07:07:55] [32mINFO[39m: [36m   ÔÇó /menu - Quick access menu[39m
+[07:07:55] [32mINFO[39m: [36m   ÔÇó /stats - System statistics[39m
+[07:07:55] [32mINFO[39m: [36m   ÔÇó /orders - Order status[39m
+[07:07:55] [32mINFO[39m: [36m   ÔÇó /revenue - Revenue report[39m
+[07:07:55] [32mINFO[39m: [36m   ÔÇó /help - Help & commands[39m
+[07:07:55] [32mINFO[39m: [36m
+­şñû AI: Groq Llama 3.1 70B (FREE)[39m
+[07:07:55] [32mINFO[39m: [36m­şÆ¥ Database: SQLite[39m
+[07:07:55] [32mINFO[39m: [36m
+­şÆ░ Ready to earn! Waiting for first order...
+[39m
+[07:07:55] [32mINFO[39m: [36mÔ£à Revenue Engine is running![39m
+[07:07:55] [32mINFO[39m: [36m­şôè Dashboard: http://localhost:3001[39m
+[07:07:55] [32mINFO[39m: [36m­şîÉ API Server running on http://localhost:3001[39m
+[07:07:55] [32mINFO[39m: [36m­şîÉ API Server listening on http://localhost:3001[39m
+[07:07:56] [32mINFO[39m: [36m­şô® MESSAGE FROM USER: "Merhaba"[39m
+[07:08:55] [33mWARN[39m: [36m­şøí´©Å AutoRecovery: Found 12 failed missions. Attempting restoration...[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Must-Know: Future of AI & Robotics 2025 (Viral Hook)" (1m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Must-Know: Future of AI & Robotics 2025 (Viral Hook)" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Must-Know: Global AI & Tech Trends 2025 (Viral Hook)" (1m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Must-Know: Global AI & Tech Trends 2025 (Viral Hook)" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Exploring Global AI & Tech Trends 2025: Deep Dive Highlights" (3m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Exploring Global AI & Tech Trends 2025: Deep Dive Highlights" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Exploring Future of AI & Robotics 2025: Deep Dive Highlights" (3m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Exploring Future of AI & Robotics 2025: Deep Dive Highlights" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Future of AI & Robotics 2025" (10m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Future of AI & Robotics 2025" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Global AI & Tech Trends 2025" (10m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Global AI & Tech Trends 2025" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Must-Know: Global AI & Tech Trends 2025 (Viral Hook)" (1m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Must-Know: Global AI & Tech Trends 2025 (Viral Hook)" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Exploring Global AI & Tech Trends 2025: Deep Dive Highlights" (3m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Exploring Global AI & Tech Trends 2025: Deep Dive Highlights" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Global AI & Tech Trends 2025" (10m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Global AI & Tech Trends 2025" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Must-Know: Funny Animal Videos (Viral Hook)" (1m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Must-Know: Funny Animal Videos (Viral Hook)" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Exploring Funny Animal Videos: Deep Dive Highlights" (3m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Exploring Funny Animal Videos: Deep Dive Highlights" reset to PENDING.[39m
+[07:08:55] [32mINFO[39m: [36m­şøí´©Å Repairing mission "Funny Animal Videos" (10m)...[39m
+[07:08:55] [32mINFO[39m: [36mÔ£à Mission "Funny Animal Videos" reset to PENDING.[39m
+[07:10:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:10:00] [32mINFO[39m: [36mÔ£à Status report sent (#2)[39m
+[07:15:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:15:00] [32mINFO[39m: [36mÔ£à Status report sent (#3)[39m
+[07:20:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:20:00] [32mINFO[39m: [36mÔ£à Status report sent (#4)[39m
+[07:25:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:25:00] [32mINFO[39m: [36mÔ£à Status report sent (#5)[39m
+[07:30:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:30:00] [32mINFO[39m: [36mÔ£à Status report sent (#6)[39m
+[07:35:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:35:00] [32mINFO[39m: [36mÔ£à Status report sent (#7)[39m
+[07:40:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:40:00] [32mINFO[39m: [36mÔ£à Status report sent (#8)[39m
+[07:45:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:45:00] [32mINFO[39m: [36mÔ£à Status report sent (#9)[39m
+[07:50:00] [31mERROR[39m: [36mFailed to fetch stats for report[39m
+[07:50:00] [32mINFO[39m: [36mÔ£à Status report sent (#10)[39m

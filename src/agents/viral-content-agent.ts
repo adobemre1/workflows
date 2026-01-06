@@ -13,31 +13,36 @@ export class ViralContentAgent {
         this.scraper = new TrendScraper();
     }
 
-    async autoGenerateFromTrends(geo: string = 'US'): Promise<void> {
-        logger.info('🚀 STRATEGY: Viral Trend Jacking Loop (REAL MODE)');
+    async autoGenerateFromTrends(geo: string = 'US', lang: string = 'en'): Promise<boolean> {
+        logger.info(`🚀 STRATEGY: Viral Trend Jacking Loop (REAL MODE - ${lang.toUpperCase()})`);
 
         // 1. Get Top Trend
         const trend = await this.scraper.getTopTrend();
         if (!trend) {
             logger.warn('No viral trends found. Sleeping...');
-            return;
+            return false;
         }
 
         logger.info(`🔥 TARGET: "${trend.title}" (${trend.traffic} searches)`);
 
         // 2. Generate Content
         logger.info('🧠 AI: Generating optimized content...');
-        const articleContent = await freeAI.generateBlogPost(trend.title);
+        const articleContent = await freeAI.generateBlogPost(trend.title, lang);
+
+        logger.info('🎨 AI: Generating Hero Image (Pollinations)...');
+        const imageBase64 = await freeAI.generateImage(`Editorial illustration for: ${trend.title}, high quality, minimalist, technicolor`);
 
         // 3. REAL PUBLISH TO MEDIUM
         try {
-            await this.publishToMedium(trend.title, articleContent);
+            await this.publishToMedium(trend.title, articleContent, imageBase64);
+            return true;
         } catch (error) {
             logger.error('❌ Publishing failed:', error);
+            return false;
         }
     }
 
-    private async publishToMedium(title: string, content: string): Promise<void> {
+    private async publishToMedium(title: string, content: string, imageBase64?: string): Promise<void> {
         const email = process.env.MEDIUM_EMAIL;
         const password = process.env.MEDIUM_PASSWORD;
 

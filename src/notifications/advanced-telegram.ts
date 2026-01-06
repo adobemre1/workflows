@@ -1,4 +1,4 @@
-import { Telegraf, Markup } from 'telegraf';
+import { Telegraf, Markup, Context } from 'telegraf';
 import { logger } from '../utils/logger';
 
 export class AdvancedTelegramBot {
@@ -60,22 +60,23 @@ export class AdvancedTelegramBot {
         });
 
         // Handle Button Callbacks
-        this.bot.on('callback_query', async (query) => {
-            if (!query.data || !query.message) return;
+        this.bot.on('callback_query', async (ctx) => {
+            const cbQuery = ctx.callbackQuery as any;
+            if (!cbQuery || !cbQuery.data) return;
 
-            const chatId = query.message.chat.id;
-            const action = query.data;
+            const chatId = ctx.chat?.id;
+            const action = cbQuery.data;
 
             try {
                 switch (action) {
                     case 'check_stats':
-                        await this.handleStats(chatId);
+                        await this.sendStats(ctx as Context);
                         break;
                     case 'new_order':
-                        await this.bot.sendMessage(chatId, '🚀 Test siparişi simülasyonu başlatılıyor...');
+                        if (chatId && this.bot) await this.bot.telegram.sendMessage(chatId, '🚀 Test siparişi simülasyonu başlatılıyor...');
                         break;
                 }
-                await this.bot.answerCallbackQuery(query.id);
+                if (this.bot) await this.bot.telegram.answerCbQuery(cbQuery.id);
             } catch (error) {
                 logger.error('Telegram Callback Error:', error);
             }
@@ -93,7 +94,7 @@ export class AdvancedTelegramBot {
             logger.info(`📩 MESSAGE FROM USER: "${text}"`);
 
             // Simple Logic for now:
-            await this.bot.sendMessage(chatId,
+            await this.bot.telegram.sendMessage(chatId,
                 `🤖 <b>Mesaj alındı şef!</b>\n\n` +
                 `Söylediğiniz: <i>"${text}"</i>\n\n` +
                 `Bunu bir komut olarak işleyebilirim. Örn: "Bitcoin hakkında yazı yaz" derseniz, yazarım.`
@@ -148,7 +149,7 @@ export class AdvancedTelegramBot {
 
 
 
-    private async sendStats(ctx: any): Promise<void> {
+    private async sendStats(ctx: Context): Promise<void> {
         // Fetch real stats from database if tracker is available
         if (this.statsProvider) {
             try {
@@ -224,7 +225,7 @@ export class AdvancedTelegramBot {
         });
     }
 
-    private async sendOrders(ctx: any): Promise<void> {
+    private async sendOrders(ctx: Context): Promise<void> {
         const message = `
 📦 *SİPARİŞ DURUMU*
 
@@ -246,7 +247,7 @@ _${new Date().toLocaleString('tr-TR')}_
         });
     }
 
-    private async sendRevenue(ctx: any): Promise<void> {
+    private async sendRevenue(ctx: Context): Promise<void> {
         const message = `
 💰 *GELİR RAPORU*
 
@@ -273,7 +274,7 @@ _${new Date().toLocaleString('tr-TR')}_
         });
     }
 
-    private async sendMenu(ctx: any): Promise<void> {
+    private async sendMenu(ctx: Context): Promise<void> {
         const message = `
 🎛 *ANA MENÜ*
 
@@ -349,15 +350,15 @@ Yapmak istediğiniz işlemi seçin:
             });
 
             // Graceful stop
-            process.once('SIGINT', () => this.bot.stop('SIGINT'));
-            process.once('SIGTERM', () => this.bot.stop('SIGTERM'));
+            process.once('SIGINT', () => this.bot && this.bot.stop('SIGINT'));
+            process.once('SIGTERM', () => this.bot && this.bot.stop('SIGTERM'));
 
         } catch (error) {
             logger.error('Failed to start Telegram bot:', error);
         }
     }
 
-    async sendMessage(text: string, options?: any): Promise<void> {
+    async sendMessage(text: string, options?: object): Promise<void> {
         if (!this.enabled || !this.bot) return;
 
         try {

@@ -1,7 +1,10 @@
+
 import Groq from 'groq-sdk';
 import { HfInference } from '@huggingface/inference';
 import { logger } from '../utils/logger';
 import dotenv from 'dotenv';
+import axios from 'axios';
+import { ROLES, MASTER_PROMPTS, getSystemPersona } from './master-prompts';
 
 // Load environment variables immediately
 dotenv.config();
@@ -38,13 +41,18 @@ export class FreeAIProvider {
         }
     }
 
-    async generateText(prompt: string, maxTokens: number = 1000): Promise<AIResponse> {
+    async generateText(prompt: string, maxTokens: number = 1000, systemPrompt?: string): Promise<AIResponse> {
         // Try Groq first (fastest and best)
         if (this.groq) {
             try {
+                const messages: any[] = [{ role: 'user', content: prompt }];
+                if (systemPrompt) {
+                    messages.unshift({ role: 'system', content: systemPrompt });
+                }
+
                 const response = await this.groq.chat.completions.create({
                     model: 'llama-3.3-70b-versatile', // Free, super fast!
-                    messages: [{ role: 'user', content: prompt }],
+                    messages: messages,
                     max_tokens: maxTokens,
                     temperature: 0.7,
                 });
@@ -62,9 +70,10 @@ export class FreeAIProvider {
         // Fallback to Hugging Face
         if (this.hf) {
             try {
+                const finalPrompt = systemPrompt ? `System: ${systemPrompt}\nUser: ${prompt}` : prompt;
                 const response = await this.hf.textGeneration({
                     model: 'mistralai/Mixtral-8x7B-Instruct-v0.1',
-                    inputs: prompt,
+                    inputs: finalPrompt,
                     parameters: {
                         max_new_tokens: maxTokens,
                         temperature: 0.7,
@@ -91,79 +100,63 @@ export class FreeAIProvider {
     }
 
     async generateImage(prompt: string): Promise<string> {
-        if (!this.hf) {
-            logger.warn('⚠️ HUGGINGFACE_TOKEN missing. Using MOCK image generation.');
-            // Return a simple 1x1 gray pixel base64
-            return 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
-        }
+        // Pollinations.ai URL format: https://pollinations.ai/p/{encoded_prompt}
+        // Parameters: &width=1080&height=1080&seed=random&model=flux
+        // This is 100% free and unlimited.
+
+        logger.info(`🎨 Generating Image via Pollinations.ai: "${prompt.substring(0, 30)}..."`);
 
         try {
-            // Use free SDXL model
-            const blob = await this.hf.textToImage({
-                model: 'stabilityai/stable-diffusion-xl-base-1.0',
-                inputs: prompt,
-            });
+            const encodedPrompt = encodeURIComponent(prompt);
+            const randomSeed = Math.floor(Math.random() * 1000000);
+            const imageUrl = `https://pollinations.ai/p/${encodedPrompt}?width=1024&height=1024&seed=${randomSeed}&model=flux`;
 
-            // Convert blob to base64 or save
-            const buffer = Buffer.from(await blob.arrayBuffer());
-            logger.info('✅ Image generated (FREE)');
+            logger.debug(`🔗 URL: ${imageUrl}`);
 
-            return buffer.toString('base64');
-        } catch (error) {
-            logger.error('Image generation failed:', error);
-            throw error;
+            const response = await axios.get(imageUrl, { responseType: 'arraybuffer' });
+            const base64 = Buffer.from(response.data, 'binary').toString('base64');
+
+            logger.info('✅ Image generated successfully (Pollinations)');
+            return base64;
+
+        } catch (error: any) {
+            logger.error(`❌ Pollinations Image Gen Failed: ${error.message}`);
+            // Fallback to Hugging Face if Pollinations is down (rare)
+            logger.warn('⚠️ Falling back to Hugging Face Inference...');
+            try {
+                if (!this.hf) {
+                    throw new Error("Hugging Face Provider Unavailable for Fallback");
+                }
+                const response = await this.hf.textToImage({
+                    model: 'stabilityai/stable-diffusion-xl-base-1.0',
+                    inputs: prompt,
+                });
+                return Buffer.from(await response.arrayBuffer()).toString('base64');
+            } catch (hfError) {
+                logger.error('❌ Both Image Providers Failed.');
+                throw hfError;
+            }
         }
     }
 
-    async generateBlogPost(topic: string): Promise<string> {
-        const prompt = `Write a comprehensive, SEO-optimized blog article about: ${topic}
-
-Structure:
-1. Compelling title
-2. Hook opening (problem statement)
-3. Main content with H2 headings
-4. Actionable tips and examples
-5. Strong conclusion with CTA
-
-Length: 1500+ words
-Tone: Professional, engaging
-Format: Markdown
-
-Write the full article now:`;
-
-        const response = await this.generateText(prompt, 4000);
+    async generateBlogPost(topic: string, lang: string = 'en'): Promise<string> {
+        const prompt = MASTER_PROMPTS[ROLES.WRITER].task_article(topic, lang);
+        const system = getSystemPersona('WRITER', lang);
+        const response = await this.generateText(prompt, 4000, system);
         return response.text;
     }
 
-    async generateLogoPrompt(description: string): Promise<string> {
-        const prompt = `Create a detailed image generation prompt for a professional business logo based on: ${description}
-
-Requirements:
-- Modern and minimalist design
-- Vector style, clean lines
-- Professional color scheme
-- Suitable for business use
-
-Return only the image generation prompt (1-2 sentences):`;
-
-        const response = await this.generateText(prompt, 150);
+    async generateLogoPrompt(description: string, lang: string = 'en'): Promise<string> {
+        const prompt = MASTER_PROMPTS[ROLES.VISUALS].task_prompt(description, lang);
+        const system = getSystemPersona('VISUALS', lang);
+        const response = await this.generateText(prompt, 150, system);
         return response.text;
     }
 
-    async generateSocialContent(topic: string, count: number = 30): Promise<string[]> {
-        const prompt = `Create ${count} engaging social media posts about: ${topic}
-
-Requirements:
-- Mix of formats (tips, questions, quotes)
-- Include relevant hashtags
-- Platform-optimized (Instagram/LinkedIn/Twitter)
-- Engaging and actionable
-
-Format: Numbered list
-
-Generate all ${count} posts now:`;
-
-        const response = await this.generateText(prompt, 3000);
+    async generateSocialContent(topic: string, count: number = 30, lang: string = 'en'): Promise<string[]> {
+        const prompt = MASTER_PROMPTS[ROLES.SOCIAL].task_posts(topic, count, lang);
+        const system = getSystemPersona('SOCIAL', lang);
+        const response = await this.generateText(prompt, 3000, system);
 
         // Parse numbered list
         return response.text

@@ -39,11 +39,18 @@ async function getChatId() {
 
         if (data.result && data.result.length > 0) {
             const lastUpdate = data.result[data.result.length - 1];
-            const chatId = lastUpdate.message?.chat?.id;
+            // Support various update types: message, channel_post, my_chat_member, etc.
+            const chat = lastUpdate.message?.chat ||
+                lastUpdate.channel_post?.chat ||
+                lastUpdate.my_chat_member?.chat ||
+                lastUpdate.edited_message?.chat;
+
+            const chatId = chat?.id;
 
             if (chatId) {
                 console.log('✅ Chat ID bulundu!');
                 console.log('   Chat ID: ' + chatId);
+                console.log('   Tip: ' + (chat.type || 'unknown'));
                 console.log('\n   .env dosyasına ekleyin:');
                 console.log('   TELEGRAM_CHAT_ID=' + chatId + '\n');
             } else {

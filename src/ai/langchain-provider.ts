@@ -3,6 +3,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { StringOutputParser } from "@langchain/core/output_parsers";
 import dotenv from 'dotenv';
 import { logger } from '../utils/logger';
+import { ROLES, MASTER_PROMPTS, getSystemPersona } from './master-prompts';
 
 // Load env explicitly
 dotenv.config();
@@ -54,14 +55,8 @@ export class LangChainProvider {
 
     private async createOutline(topic: string): Promise<string> {
         const messages = [
-            new SystemMessage("You are an expert content strategist. Create a detailed blog post outline designed for high engagement and SEO."),
-            new HumanMessage(`Create a structured outline for an article about: "${topic}". 
-            Include:
-            - Catchy Title
-            - Introduction Hook
-            - 3-4 Main H2 Headings with brief bullet points
-            - Conclusion with Call to Action
-            Return ONLY the outline.`)
+            new SystemMessage(getSystemPersona('STRATEGIST')),
+            new HumanMessage(MASTER_PROMPTS[ROLES.STRATEGIST].task_outline(topic))
         ];
 
         const response = await this.model.invoke(messages);
@@ -69,18 +64,12 @@ export class LangChainProvider {
     }
 
     private async writeDraft(topic: string, outline: string): Promise<string> {
+        // Technically we are using Writer persona here directly
+        const prompt = MASTER_PROMPTS[ROLES.WRITER].task_article(`${topic}\n\nOutline:\n${outline}`);
+
         const messages = [
-            new SystemMessage("You are a professional copywriter. Write a full blog post based on the provided outline. Use a conversational but authoritative tone."),
-            new HumanMessage(`Topic: ${topic}
-            
-            Outline:
-            ${outline}
-            
-            Instructions:
-            - Write the full content.
-            - Use Markdown formatting.
-            - Expand on every bullet point.
-            - Make it engaging and at least 1000 words logic equivalent.`)
+            new SystemMessage(getSystemPersona('WRITER')),
+            new HumanMessage(prompt)
         ];
 
         const response = await this.model.invoke(messages);
@@ -89,26 +78,17 @@ export class LangChainProvider {
 
     private async polishContent(draft: string): Promise<string> {
         const messages = [
-            new SystemMessage("You are an expert editor. Review the content for SEO, readability, and formatting. Ensure it is ready for publication on Medium."),
-            new HumanMessage(`Review and Polish this draft:
-            
-            ${draft}
-            
-            Tasks:
-            - Fix any grammar issues.
-            - Ensure H1, H2, H3 tags are correct.
-            - Add a "Key Takeaways" section at the top if missing.
-            - Ensure the Tone is consistent.
-            - Return the FINAL Markdown content only.`)
+            new SystemMessage(getSystemPersona('EDITOR')),
+            new HumanMessage(MASTER_PROMPTS[ROLES.EDITOR].task_polish(draft))
         ];
 
         const response = await this.model.invoke(messages);
         return String(response.content);
     }
 
-    async generateText(prompt: string): Promise<string> {
+    async generateText(prompt: string, systemPrompt?: string): Promise<string> {
         const messages = [
-            new SystemMessage("You are a helpful AI assistant specialized in content creation and SEO optimization."),
+            new SystemMessage(systemPrompt || "You are a helpful AI assistant specialized in content creation and SEO optimization."),
             new HumanMessage(prompt)
         ];
         const response = await this.model.invoke(messages);

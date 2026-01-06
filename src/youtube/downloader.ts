@@ -45,7 +45,7 @@ export class YouTubeDownloader {
         await new Promise((resolve, reject) => {
             response.body.pipe(fileStream);
             response.body.on('error', reject);
-            fileStream.on('finish', resolve);
+            fileStream.on('finish', () => resolve(undefined));
         });
 
         logger.info('✅ yt-dlp downloaded successfully.');
@@ -54,12 +54,13 @@ export class YouTubeDownloader {
     /**
      * Analyzes search results to find the best viral candidate.
      */
-    async analyzeAndPick(query: string, limit: number = 5): Promise<any> {
+    async analyzeAndPick(query: string, limit: number = 5, maxDuration: number = 600): Promise<any> {
         await this.ensureBinary();
-        logger.info(`🔎 Analyzing top ${limit} videos for: "${query}"...`);
+        logger.info(`🔎 Analyzing top ${limit} videos for: "${query}" (Max: ${maxDuration}s)...`);
 
         // Search and dump JSON to analyze stats (views, duration, title)
-        const cmd = `"${this.binPath}" --dump-json "ytsearch${limit}:${query}, creative commons" --no-playlist --match-filter "duration < 300"`;
+        // Optimized: Removing "creative commons" from text query to avoid literal mismatches; filtering by license via flags if available.
+        const cmd = `"${this.binPath}" --dump-json "ytsearch${limit}:${query}" --no-playlist --match-filter "duration < ${maxDuration} & license?='Creative Commons'"`;
 
         try {
             const { stdout } = await execAsync(cmd);
@@ -94,7 +95,7 @@ export class YouTubeDownloader {
         // Find the file (yt-dlp might change extension, so we scan)
         // Note: We use sorting to get the newest file just in case
         const files = fs.readdirSync(this.outputDir)
-            .filter(f => f.endsWith('.mp4') || f.endsWith('.webm') || f.endsWith('.mkv')) // Support more formats
+            .filter(f => !f.includes('.part') && !f.includes('.ytdl') && (f.endsWith('.mp4') || f.endsWith('.webm') || f.endsWith('.mkv'))) // Support more formats, strict exclude partials
             .map(f => path.join(this.outputDir, f))
             .sort((a, b) => fs.statSync(b).mtime.getTime() - fs.statSync(a).mtime.getTime());
 
@@ -104,9 +105,9 @@ export class YouTubeDownloader {
     /**
      * Searches for valid Creative Commons videos and downloads the best match.
      */
-    async searchAndDownload(query: string, limit: number = 1): Promise<string[]> {
+    async searchAndDownload(query: string, limit: number = 1, maxDuration: number = 600): Promise<string[]> {
         // Reuse new logic
-        const best = await this.analyzeAndPick(query, limit);
+        const best = await this.analyzeAndPick(query, limit, maxDuration);
         if (!best) {
             // Fallback to direct search if analysis fails to find anything with strict filters
             logger.warn("⚠️ Analysis yielded no results. Trying direct download legacy mode...");
@@ -114,8 +115,10 @@ export class YouTubeDownloader {
             const cmd = `"${this.binPath}" -f "best[ext=mp4]/best" -o "${path.join(this.outputDir, '%(id)s.%(ext)s')}" --restrict-filenames "ytsearch1:${query}, creative commons"`;
             await execAsync(cmd);
             const files = fs.readdirSync(this.outputDir)
+                .filter(f => !f.includes('.part') && !f.includes('.ytdl') && (f.endsWith('.mp4') || f.endsWith('.webm') || f.endsWith('.mkv')))
                 .map(f => path.join(this.outputDir, f))
                 .sort((a, b) => fs.statSync(b).mtime.getTime() - fs.statSync(a).mtime.getTime());
+            if (files.length === 0) return [];
             return [files[0]];
         }
 

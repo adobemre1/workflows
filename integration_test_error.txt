@@ -1,0 +1,6 @@
+[07:59:58] [32mINFO[39m: [36m­şğá LangChain Provider Initialized (Llama 3.3)[39m
+[07:59:58] [32mINFO[39m: [36m­şÜÇ Starting End-to-End YouTube SEO Pipeline Test...
+[39m
+[07:59:58] [32mINFO[39m: [36m­şğá LangChain Provider Initialized (Llama 3.3)[39m
+[07:59:58] [32mINFO[39m: [36m­şôØ Topic: "AI productivity tools 2025"[39m
+[07:59:58] [31mERROR[39m: [36mÔØî PIPELINE TEST FAILED:[39m

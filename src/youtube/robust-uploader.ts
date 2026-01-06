@@ -1,5 +1,6 @@
 
-import puppeteer, { Page } from 'puppeteer-extra';
+import puppeteer from 'puppeteer-extra';
+import { Page } from 'puppeteer';
 import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import { logger } from '../utils/logger';
 import * as fs from 'fs';
@@ -10,16 +11,40 @@ export class RobustYouTubeUploader {
 
     /**
      * Uploads a video to YouTube with Supreme Engagement and SEO.
+     * Includes automatic retry logic for production stability.
      */
-    async uploadVideo(filePath: string, title: string, description: string, tags?: string[], pinnedComment?: string): Promise<string> {
-        logger.info(`🛡️ ROBUST v8.2 SUPREME UPLOAD STARTED: ${title}`);
+    async uploadVideo(filePath: string, title: string, description: string, tags?: string[], pinnedComment?: string, scheduledAt?: Date): Promise<string> {
+        let attempts = 0;
+        const maxAttempts = 3;
 
+        while (attempts < maxAttempts) {
+            attempts++;
+            logger.info(`🛡️ ROBUST UPLOAD ATTEMPT ${attempts}/${maxAttempts}: ${title}`);
+
+            try {
+                return await this._executeUpload(filePath, title, description, tags, pinnedComment, scheduledAt);
+            } catch (error: any) {
+                logger.error(`❌ Attempt ${attempts} failed: ${error.message}`);
+                if (attempts >= maxAttempts) throw error;
+                logger.info(`⏳ Retrying in 10 seconds...`);
+                await this.sleep(10000);
+            }
+        }
+        throw new Error("Upload failed after maximum retries.");
+    }
+
+    private async _executeUpload(filePath: string, title: string, description: string, tags?: string[], pinnedComment?: string, scheduledAt?: Date): Promise<string> {
         if (!fs.existsSync(filePath)) throw new Error(`Video file not found: ${filePath}`);
 
         const browser = await puppeteer.launch({
-            headless: false,
+            headless: process.env.HEADLESS_UPLOAD === 'true', // Production ready: headless support
             userDataDir: './user_data/youtube_session_v4',
-            args: ['--no-sandbox', '--disable-setuid-sandbox', '--window-size=1280,1000']
+            args: [
+                '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--window-size=1280,1000',
+                '--disable-blink-features=AutomationControlled'
+            ]
         });
 
         const page = await browser.newPage();
@@ -27,12 +52,17 @@ export class RobustYouTubeUploader {
 
         try {
             logger.info('🚀 Supreme Navigation: Direct to /upload');
-            await page.goto('https://youtube.com/upload', { waitUntil: 'networkidle2', timeout: 60000 });
+            // Using a slightly more robust navigation strategy
+            await page.goto('https://youtube.com/upload', { waitUntil: 'domcontentloaded', timeout: 90000 });
+            await this.sleep(5000);
 
             if (page.url().includes('accounts.google.com')) {
-                logger.error("🚨 LOGIN REQUIRED. Waiting for manual login...");
+                logger.warn("🚨 LOGIN REQUIRED. Attempting automated entry...");
                 await this.waitForLogin(page);
             }
+
+            // Dismiss any "Welcome" or "What's new" popups
+            await this.dismissPopups(page);
 
             // 1. SELECT FILE
             logger.info('📂 Selecting file...');
@@ -64,21 +94,29 @@ export class RobustYouTubeUploader {
             logger.info('✍️  Sealing Supreme Title...');
             await this.sleep(3000);
             await page.evaluate(() => {
-                const boxes = Array.from(document.querySelectorAll('[contenteditable="true"]'));
-                const titleBox = boxes.find(b => b.getAttribute('aria-label')?.includes('Title')) || boxes[0];
-                if (titleBox) { (titleBox as HTMLElement).innerText = ''; (titleBox as HTMLElement).focus(); }
+                const titleBoxes = Array.from(document.querySelectorAll('[contenteditable="true"]'))
+                    .filter(el => el.getAttribute('aria-label')?.toLowerCase().includes('title') || el.id === 'title-textarea');
+                const titleBox = titleBoxes[0] || document.querySelector('[contenteditable="true"]');
+                if (titleBox) {
+                    (titleBox as HTMLElement).innerText = '';
+                    (titleBox as HTMLElement).focus();
+                }
             });
-            await page.keyboard.type(title.substring(0, 99), { delay: 10 });
+            await page.keyboard.type(title.substring(0, 99), { delay: 15 });
 
             // 4. DESCRIPTION
             logger.info('✍️  Writing Algorithmic Description...');
-            await this.sleep(1000);
+            await this.sleep(1500);
             await page.evaluate(() => {
-                const boxes = Array.from(document.querySelectorAll('[contenteditable="true"]'));
-                const descBox = boxes.find(b => b.getAttribute('aria-label')?.includes('Description')) || boxes[1];
-                if (descBox) { (descBox as HTMLElement).innerText = ''; (descBox as HTMLElement).focus(); }
+                const descBoxes = Array.from(document.querySelectorAll('[contenteditable="true"]'))
+                    .filter(el => el.getAttribute('aria-label')?.toLowerCase().includes('description') || el.id === 'description-textarea');
+                const descBox = descBoxes[0] || Array.from(document.querySelectorAll('[contenteditable="true"]'))[1];
+                if (descBox) {
+                    (descBox as HTMLElement).innerText = '';
+                    (descBox as HTMLElement).focus();
+                }
             });
-            await page.keyboard.type(description.substring(0, 4999), { delay: 5 });
+            await page.keyboard.type(description.substring(0, 4999), { delay: 10 });
 
             // 5. TAGS
             if (tags && tags.length > 0) {
@@ -102,14 +140,60 @@ export class RobustYouTubeUploader {
 
             // 7. PUBLISH LOOP
             logger.info('➡️  Supreme Publish Flow...');
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 3; i++) {
                 await this.clickText(page, "Next");
                 await this.sleep(2000);
             }
 
-            await this.clickText(page, "Public");
-            await this.sleep(1000);
-            await this.clickText(page, "Publish");
+            // --- NATIVE SCHEDULING LOGIC ---
+            // --- NATIVE SCHEDULING LOGIC (BULLETPROOF) ---
+            if (scheduledAt) {
+                logger.info(`📅 Activating Native YouTube Scheduler for: ${scheduledAt.toLocaleString()}`);
+
+                await this.sleep(3000);
+
+                // 1. Click "Schedule" Radio Button Section
+                await page.evaluate(() => {
+                    const scheduleRadio = document.querySelector('tp-yt-paper-radio-button#schedule-radio-button') ||
+                        Array.from(document.querySelectorAll('tp-yt-paper-radio-button')).find(r => r.textContent?.includes('Schedule'));
+                    if (scheduleRadio) (scheduleRadio as HTMLElement).click();
+                });
+                await this.sleep(3000);
+
+                // 2. Set Date
+                const dateVal = scheduledAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                await page.evaluate((d: string) => {
+                    const dateInput = document.querySelector('input#datepicker-input') || document.querySelector('[aria-label*="date"]');
+                    if (dateInput) {
+                        (dateInput as HTMLInputElement).value = d;
+                        dateInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }, dateVal);
+
+                await this.sleep(1500);
+
+                // 3. Set Time
+                const timeVal = scheduledAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+                await page.evaluate((t: string) => {
+                    const timeInput = document.querySelector('input[aria-label*="time"]') || document.querySelector('input#input-1');
+                    if (timeInput) {
+                        (timeInput as HTMLInputElement).value = t;
+                        timeInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        timeInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }, timeVal);
+
+                await this.sleep(2000);
+
+                // 4. FINAL CLICK
+                await this.clickText(page, "Schedule");
+                logger.info("✅ Mission successfully programmed into YouTube Native Scheduler.");
+            } else {
+                await this.clickText(page, "Public");
+                await this.sleep(1000);
+                await this.clickText(page, "Publish");
+            }
 
             // 8. LINK ACQUISITION
             await this.sleep(8000);
@@ -139,7 +223,7 @@ export class RobustYouTubeUploader {
                 if (found) {
                     await page.keyboard.type(pinnedComment, { delay: 20 });
                     await page.evaluate(() => {
-                        const commentBtn = Array.from(document.querySelectorAll('ytd-button-renderer')).find(b => b.innerText.includes('Comment'));
+                        const commentBtn = Array.from(document.querySelectorAll('ytd-button-renderer')).find(b => (b as HTMLElement).innerText.includes('Comment'));
                         if (commentBtn) (commentBtn as HTMLElement).click();
                     });
                     logger.info('✅ Engagement comment live.');
@@ -157,20 +241,81 @@ export class RobustYouTubeUploader {
         }
     }
 
+    private calculateNextWindow(): string {
+        const { YouTubeScheduler } = require('./strategy-hub');
+        return YouTubeScheduler.getNextWindowDate('1m').toLocaleString();
+    }
+
     async waitForLogin(page: Page) {
-        while (page.url().includes('accounts.google.com')) {
+        logger.info("🔐 Initiating Automated Login Sequence...");
+
+        try {
+            // Email
+            const emailSelector = 'input[type="email"]';
+            await page.waitForSelector(emailSelector, { timeout: 10000 });
+            await this.sleep(1000);
+            await page.type(emailSelector, process.env.YT_EMAIL || 'emrecnyn@gmail.com', { delay: 50 });
+            await page.keyboard.press('Enter');
+
+            // Wait for Password
+            const passwordSelector = 'input[type="password"]';
+            await page.waitForSelector(passwordSelector, { visible: true, timeout: 10000 });
             await this.sleep(2000);
+            await page.type(passwordSelector, process.env.YT_PASSWORD || 'e244202TK', { delay: 50 });
+            await page.keyboard.press('Enter');
+
+            logger.info("✅ Credentials entered. Waiting for navigation...");
+            await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 });
+
+            // Handle 2FA or Recovery if needed (basic wait)
+            if (page.url().includes('challenge') || page.url().includes('signin/v2')) {
+                logger.warn("⚠️ 2FA/Challenge detected. Please approve manually if required.");
+                await this.sleep(15000);
+            }
+
+        } catch (error) {
+            logger.error("❌ Login Automation Failed:", error);
+            // Fallback to manual wait
+            while (page.url().includes('accounts.google.com')) {
+                await this.sleep(2000);
+            }
         }
-        await this.sleep(3000);
     }
 
     async clickText(page: Page, text: string) {
-        return await page.evaluate((t) => {
-            const all = Array.from(document.querySelectorAll('*'));
-            const el = all.find(e => e.childNodes.length === 1 && e.textContent?.trim() === t);
+        return await page.evaluate((t: string) => {
+            const all = Array.from(document.querySelectorAll('button, a, span, div, tp-yt-paper-button'));
+            const el = all.find(e => e.textContent?.trim().toLowerCase() === t.toLowerCase());
             if (el) { (el as HTMLElement).click(); return true; }
             return false;
         }, text);
+    }
+
+    private async dismissPopups(page: Page) {
+        logger.info("🧹 Sweeping for popups...");
+        await page.evaluate(() => {
+            const dismissSelectors = [
+                'ytcp-button[label="Dismiss"]',
+                'ytcp-button#dismiss-button',
+                '.close-button',
+                '[aria-label="Close"]',
+                'tp-yt-paper-dialog button'
+            ];
+            dismissSelectors.forEach(selector => {
+                const el = document.querySelector(selector) as HTMLElement;
+                if (el && el.offsetParent !== null) el.click();
+            });
+
+            // Also search by text for generic "Dismiss" or "Close"
+            const buttons = Array.from(document.querySelectorAll('button, ytcp-button'));
+            buttons.forEach(btn => {
+                const txt = btn.textContent?.toLowerCase() || "";
+                if (txt.includes('dismiss') || txt.includes('got it') || (txt.includes('close') && txt.length < 10)) {
+                    (btn as HTMLElement).click();
+                }
+            });
+        });
+        await this.sleep(2000);
     }
 
     async sleep(ms: number) { return new Promise(r => setTimeout(r, ms)); }

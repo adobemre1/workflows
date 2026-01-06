@@ -2,11 +2,15 @@ import dotenv from 'dotenv';
 import { RevenueEngine } from './core/revenue-engine';
 import { logger } from './utils/logger';
 
+import { startServer } from './server/api';
+
 dotenv.config();
 
 async function main() {
     try {
         logger.info('🚀 Starting eCy Revenue Engine...');
+
+        // RevenueEngine now handles starting the API server internally
 
         const engine = new RevenueEngine();
         await engine.initialize();

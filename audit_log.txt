@@ -1,0 +1,52 @@
+[13:31:01] [32mINFO[39m: [36mÔ£à Groq AI initialized (FREE)[39m
+[13:31:01] [33mWARN[39m: [36mÔÜá´©Å PEXELS_API_KEY missing. VideoFactory will use Safety Net fallback.[39m
+[13:31:02] [32mINFO[39m: [36m­şø░´©Å INITIATING FINAL SUPREME SYSTEM AUDIT (GOLDEN PASS)...[39m
+[13:31:02] [32mINFO[39m: [36m­şôü Audit 1: Environment Readiness...[39m
+[13:31:02] [32mINFO[39m: [36mÔ£à Core Env: OK[39m
+[13:31:02] [32mINFO[39m: [36m­şğá Audit 2: Brain Neural Pathways...[39m
+[13:31:02] [32mINFO[39m: [36mÔ£à Brain: OK[39m
+[13:31:02] [32mINFO[39m: [36m­şÄ¿ Audit 3: Visual Perception (Pollinations)...[39m
+[13:31:02] [32mINFO[39m: [36m­şÄ¿ Generating Image via Pollinations.ai: "Supreme Audit Logo, minimal..."[39m
+[13:31:02] [32mINFO[39m: [36mÔ£à Image generated successfully (Pollinations)[39m
+[13:31:02] [32mINFO[39m: [36mÔ£à Visuals: OK[39m
+[13:31:02] [32mINFO[39m: [36m­şÄŞ´©Å Audit 4: Kinetic Assembly (FFMPEG)...[39m
+[13:31:02] [32mINFO[39m: [36m­şÄ¼ Creating Viral Short for: "Audit Test" (REAL MODE)[39m
+[13:31:02] [32mINFO[39m: [36m­şøí´©Å Initiating Safety Net Protocol (Fallback Video)...[39m
+[13:31:02] [32mINFO[39m: [36mÔ£à Cache Hit: C:\Users\ECY\Desktop\eCy\revenue-engine\assets\stock\stock_safety_net_fallback_0000.mp4[39m
+[13:31:02] [32mINFO[39m: [36m­şùú´©Å Generating Voiceover...[39m
+[13:31:02] [32mINFO[39m: [36m­şùú´©Å Generating speech (en): "This is an automated E2E audit..."[39m
+[13:31:03] [32mINFO[39m: [36mÔ£à Speech generated: C:\Users\ECY\Desktop\eCy\revenue-engine\assets\audio\voice_1767101462878.mp3[39m
+[13:31:03] [32mINFO[39m: [36m­şö¿ Assembling Short with Hook: "THIS IS AN AUTOMATED E2E AUDIT VIDEO."...[39m
+[13:31:03] [32mINFO[39m: [36m­şö¿ Rendering Viral Short: Audit Test[39m
+[13:31:05] [32mINFO[39m: [36mÔ£à Viral Short Created: C:\Users\ECY\Desktop\eCy\revenue-engine\output\youtube\edited\montage_1767101463273.mp4[39m
+[13:31:05] [32mINFO[39m: [36mÔ£à Video: OK (montage_1767101463273.mp4)[39m
+[13:31:05] [32mINFO[39m: [36m­şöè Audit 5: Audio Frequency (Voice)...[39m
+[13:31:05] [32mINFO[39m: [36m­şùú´©Å Generating speech (en): "Audit Voice Check..."[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à Speech generated: C:\Users\ECY\Desktop\eCy\revenue-engine\assets\audio\voice_1767101465881.mp3[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à Voice: OK[39m
+[13:31:06] [32mINFO[39m: [36m­şç╣­şçÀ Audit 6: Linguistic Diversity (Turkish)...[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à I18n: OK[39m
+[13:31:06] [32mINFO[39m: [36m­şîÉ Audit 7: Network Propagation...[39m
+[13:31:06] [32mINFO[39m: [36m­şîÉ Dispatching Supreme Post to: ALL[39m
+[13:31:06] [32mINFO[39m: [36m­şÉĞ [TWITTER_CLIENT] Attempting post...[39m
+[13:31:06] [32mINFO[39m: [36m­şÉĞ [TWITTER_SUCCESS]: "Audit Social Check..."[39m
+[13:31:06] [32mINFO[39m: [36m­şô© [INSTAGRAM_CLIENT] Attempting post...[39m
+[13:31:06] [32mINFO[39m: [36m­şô© [INSTAGRAM_SUCCESS]: Posts with 0 media files.[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à Social Dispatcher: OK[39m
+[13:31:06] [32mINFO[39m: [36m­şô£ Audit 8: Soul Integrity...[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à Soul: OK[39m
+[13:31:06] [32mINFO[39m: [36m
+==========================================[39m
+[13:31:06] [32mINFO[39m: [36m­şğ¬ SUPREME GOLDEN AUDIT REPORT[39m
+[13:31:06] [32mINFO[39m: [36m==========================================[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à ENVIRONMENT[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à BRAIN_LOGIC[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à VISUAL_FACTORY[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à VIDEO_FACTORY[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à VOICE_FACTORY[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à GLOBAL_I18N[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à SOCIAL_DISPATCHER[39m
+[13:31:06] [32mINFO[39m: [36mÔ£à PROMPT_SOUL[39m
+[13:31:06] [32mINFO[39m: [36m==========================================
+[39m
+[13:31:06] [32mINFO[39m: [36m­şÅå FINAL SYSTEM STATUS: GOLD MASTER (Sistem M├╝kemmel)[39m

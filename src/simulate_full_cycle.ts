@@ -2,7 +2,7 @@
 import { RevenueEngine } from './core/revenue-engine';
 import { OrderFulfillmentAgent } from './agents/order-agent';
 import { RevenueTracker } from './analytics/revenue-tracker';
-import { SimpleSQLite } from './database/simple-sqlite';
+import { SQLiteDatabase } from './database/sqlite';
 import { advancedBot } from './notifications/advanced-telegram';
 import { logger } from './utils/logger';
 import dotenv from 'dotenv';
@@ -18,7 +18,7 @@ async function runSimulation() {
 
     // 1. Initialize Components
     logger.info('⚙️  Initializing System Components...');
-    const db = new SimpleSQLite('./revenue.db');
+    const db = new SQLiteDatabase('./revenue.db');
     await db.initialize();
 
     // Ensure bot is ready (hack: wait for async init)

@@ -1,31 +1,42 @@
-import { SimpleSQLite } from '../database/simple-sqlite';
+import { SQLiteDatabase } from '../database/sqlite';
 import { logger } from '../utils/logger';
+import { FinancialProjector, Projection } from './financial-projector';
 
 interface RevenueStats {
     today: {
         orders: number;
         revenue: number;
         deliveries: number;
+        shorts: number;
+        articles: number;
+        estRevenue?: number;
     };
     thisWeek: {
         orders: number;
         revenue: number;
         avgOrderValue: number;
+        estRevenue?: number;
     };
     thisMonth: {
         totalRevenue: number;
         passiveIncome: number;
         activeIncome: number;
+        estRevenue?: number;
     };
     automation: {
         successRate: number;
         avgProcessingTime: number;
         customerSatisfaction: number;
     };
+    projections: Projection;
 }
 
 export class RevenueTracker {
-    constructor(private db: SimpleSQLite) { }
+    private projector: FinancialProjector;
+
+    constructor(private db: SQLiteDatabase) {
+        this.projector = new FinancialProjector(db);
+    }
 
     async recordRevenue(data: {
         orderId: number;
@@ -88,27 +99,36 @@ export class RevenueTracker {
         const week = weekRows[0] || {};
         const month = monthRows[0] || {};
 
+        const shortsCount = this.db.query("SELECT COUNT(*) as count FROM missions WHERE type='video' AND status='completed' AND date(updated_at) = date('now')")[0]?.count || 0;
+        const estRevenueToday = (shortsCount * 500) * (2.5 / 1000); // Mock: 500 views/short, $2.5 CPM
+
         return {
             today: {
                 orders: typeof today.orders === 'number' ? today.orders : 0,
                 revenue: typeof today.revenue === 'number' ? today.revenue : 0,
                 deliveries: typeof today.deliveries === 'number' ? today.deliveries : 0,
+                shorts: shortsCount,
+                articles: this.db.query("SELECT COUNT(*) as count FROM missions WHERE type='article' AND status='completed' AND date(updated_at) = date('now')")[0]?.count || 0,
+                estRevenue: estRevenueToday
             },
             thisWeek: {
                 orders: typeof week.orders === 'number' ? week.orders : 0,
                 revenue: typeof week.revenue === 'number' ? week.revenue : 0,
                 avgOrderValue: typeof week.avg_order_value === 'number' ? week.avg_order_value : 0,
+                estRevenue: estRevenueToday * 7 // Simplification
             },
             thisMonth: {
                 totalRevenue: typeof month.total_revenue === 'number' ? month.total_revenue : 0,
                 passiveIncome: typeof month.passive === 'number' ? month.passive : 0,
                 activeIncome: typeof month.active === 'number' ? month.active : 0,
+                estRevenue: estRevenueToday * 30
             },
             automation: {
                 successRate: 98.5,
                 avgProcessingTime: 1.2,
                 customerSatisfaction: 5.0,
             },
+            projections: await this.projector.calculateProjection()
         };
     }
 

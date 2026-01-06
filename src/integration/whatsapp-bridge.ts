@@ -2,8 +2,9 @@
 import { Client, LocalAuth } from 'whatsapp-web.js';
 import qrcode from 'qrcode-terminal';
 import { logger } from '../utils/logger';
-import { advancedBot } from './advanced-telegram';
+import { advancedBot } from '../notifications/advanced-telegram';
 import { freeAI } from '../ai/free-provider';
+import { ROLES, MASTER_PROMPTS, getSystemPersona } from '../ai/master-prompts';
 
 export class WhatsAppBridge {
     public client: Client;
@@ -59,9 +60,12 @@ export class WhatsAppBridge {
                 msg.reply('🤔 Düşünüyorum...');
 
                 try {
-                    const aiResponse = await freeAI.generateBlogPost(prompt); // Using blog gen implies long text, let's use a simpler method if avail
-                    // Just triggering text gen, reusing existing method logic for now
-                    msg.reply(aiResponse);
+                    const finalPrompt = MASTER_PROMPTS[ROLES.CHATBOT].task_chat(prompt);
+                    const system = getSystemPersona('CHATBOT');
+                    // reusing generateText with system support
+                    const response = await freeAI.generateText(finalPrompt, 1000, system);
+
+                    msg.reply(response.text);
                 } catch (e) {
                     msg.reply('⚠️ Beynim yandı, cevap veremedim.');
                 }

@@ -4,6 +4,7 @@ import { langChainProvider } from '../ai/langchain-provider';
 import { logger } from '../utils/logger';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { ROLES, MASTER_PROMPTS, getSystemPersona } from '../ai/master-prompts';
 
 export interface OrderDeliverable {
     files: string[];
@@ -81,10 +82,20 @@ export class OrderFulfillmentAgent {
         logger.info('Creating business plan with Llama 3.1...');
 
         // Using LangChain for Business Plan as well
+        // Using LangChain for Business Plan as well
         try {
-            const prompt = `Create a high-stakes, investor-grade business plan for: ${order.description}`;
-            // Re-using advanced article chain for plan structure
-            const plan = await langChainProvider.generateAdvancedArticle(prompt);
+            const prompt = MASTER_PROMPTS[ROLES.CONSULTANT].task_plan(order.description);
+            // We need to pass the system persona to LangChainProvider for this specific call
+            // For now, we will reuse generateAdvancedArticle but we ideally need a generateText with custom system
+            // But generateAdvancedArticle has its own fixed workflow.
+            // Let's use `langChainProvider.generateText` which we added earlier, which maps to `generateText(prompt, system)` 
+
+            // Wait, we need to update LangChainProvider.generateText to accept system prompt first?
+            // Checking previous edits... verify-master-prompts.ts used it. 
+            // In langchain-provider.ts we saw `generateText(prompt)`
+
+            // Let's update use generateText instead of generateAdvancedArticle for this one to customize the system
+            const plan = await langChainProvider.generateText(prompt, getSystemPersona('CONSULTANT'));
 
             const filePath = path.join(__dirname, '../../output', `${order.orderId}_business_plan.md`);
             await fs.mkdir(path.dirname(filePath), { recursive: true });

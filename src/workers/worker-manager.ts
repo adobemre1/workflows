@@ -1,6 +1,7 @@
 import { Worker } from 'bullmq';
 import Redis from 'ioredis';
 import { FiverrBot } from '../bots/fiverr-bot';
+import { UpworkBot } from '../bots/upwork-bot';
 import { OrderFulfillmentAgent } from '../agents/order-agent';
 import { logger } from '../utils/logger';
 
@@ -26,6 +27,21 @@ export class WorkerManager {
         );
 
         this.workers.push(fiverrWorker);
+
+        // Upwork job worker
+        const upworkWorker = new Worker(
+            'upwork-jobs',
+            async (job) => {
+                if (job.name === 'check-jobs') {
+                    return await this.checkUpworkJobs();
+                } else if (job.name === 'apply-job') {
+                    return await this.processUpworkJob(job.data);
+                }
+            },
+            { connection: this.redis }
+        );
+
+        this.workers.push(upworkWorker);
 
         // Content publishing worker
         const contentWorker = new Worker(
@@ -69,7 +85,7 @@ export class WorkerManager {
                 logger.info(`📦 Found ${orders.length} new orders!`);
 
                 // Add each order to processing queue
-                const queue = this.workers[0].queue;
+                const queue = (this.workers[0] as any).queue;
                 for (const order of orders) {
                     await queue.add('process-order', order);
                 }
@@ -111,6 +127,60 @@ export class WorkerManager {
         } catch (error) {
             logger.error(`Failed to process order ${orderData.orderId}:`, error);
             throw error;
+        } finally {
+            await bot.close();
+        }
+    }
+
+
+    private async checkUpworkJobs(): Promise<void> {
+        const bot = new UpworkBot(
+            process.env.UPWORK_EMAIL!,
+            process.env.UPWORK_PASSWORD!
+        );
+
+        try {
+            await bot.initialize();
+            // Search for "typescript" jobs by default, or configurable
+            const jobs = await bot.checkNewJobs('typescript automation');
+
+            if (jobs.length > 0) {
+                logger.info(`💼 Found ${jobs.length} potential Upwork jobs!`);
+
+                // Rate limit application to top 3 to avoid spam
+                const topJobs = jobs.slice(0, 3);
+                const queue = (this.workers.find(w => w.name === 'upwork-jobs') as any).queue;
+
+                for (const job of topJobs) {
+                    await queue.add('apply-job', job);
+                }
+            }
+        } catch (error) {
+            logger.error('Error checking Upwork jobs:', error);
+        } finally {
+            await bot.close();
+        }
+    }
+
+    private async processUpworkJob(job: any): Promise<void> {
+        logger.info(`✍️ Processing Upwork Application: ${job.title}`);
+
+        const bot = new UpworkBot(
+            process.env.UPWORK_EMAIL!,
+            process.env.UPWORK_PASSWORD!
+        );
+
+        try {
+            await bot.initialize();
+
+            // Generate Proposal using AI (reuse OrderFulfillmentAgent logic or ad-hoc)
+            const proposal = `Hi there! I detected your job post about "${job.title}".\n\nI specialize in TypeScript and Automation. I can complete this within ${job.budget || 'budget'}.\n\n(AI Auto-Application)`;
+
+            await bot.sendProposal(job, proposal);
+            logger.info(`✅ Applied to job: ${job.jobId}`);
+
+        } catch (error) {
+            logger.error(`Failed to apply to job ${job.jobId}:`, error);
         } finally {
             await bot.close();
         }

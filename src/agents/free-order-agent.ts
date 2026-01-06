@@ -1,7 +1,8 @@
-import { freeAI } from './ai/free-provider';
-import { logger } from './utils/logger';
+import { freeAI } from '../ai/free-provider';
+import { logger } from '../utils/logger';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { ROLES, MASTER_PROMPTS, getSystemPersona } from '../ai/master-prompts';
 
 export interface OrderDeliverable {
     files: string[];
@@ -33,6 +34,8 @@ export class FreeOrderAgent {
         try {
             // Generate optimized prompt
             const imagePrompt = await freeAI.generateLogoPrompt(order.description);
+            // Note: generateLogoPrompt inside freeAI already uses MASTER_PROMPTS[ROLES.VISUALS]
+            // So we are good here actually. freeAI.generateLogoPrompt logic was updated in Phase 1.
 
             // Generate image (free!)
             const imageBase64 = await freeAI.generateImage(imagePrompt);
@@ -77,22 +80,13 @@ export class FreeOrderAgent {
     private async createBusinessPlan(order: any): Promise<OrderDeliverable> {
         logger.info('Creating business plan with FREE AI...');
 
-        const prompt = `Create a comprehensive business plan for: ${order.description}
-
-Include:
-1. Executive Summary
-2. Company Description  
-3. Market Analysis
-4. Organization & Management
-5. Service/Product Line
-6. Marketing & Sales Strategy
-7. Financial Projections (3 years)
-8. Funding Requirements
-
-Make it professional and investor-ready. Write in Markdown format.`;
+        const prompt = MASTER_PROMPTS[ROLES.CONSULTANT].task_plan(order.description);
+        // We also want to pass the System Persona, so we need to update how we call freeAI
+        // freeAI.generateText(prompt, maxTokens, systemPrompt) is the new signature we added.
 
         try {
-            const response = await freeAI.generateText(prompt, 4000);
+            const system = getSystemPersona('CONSULTANT');
+            const response = await freeAI.generateText(prompt, 4000, system);
 
             const filePath = path.join(__dirname, '../temp', `${order.orderId}_business_plan.md`);
             await fs.mkdir(path.dirname(filePath), { recursive: true });
@@ -114,7 +108,7 @@ Make it professional and investor-ready. Write in Markdown format.`;
 
         try {
             const posts = await freeAI.generateSocialContent(order.description, 30);
-            const content = posts.map((post, i) => `${i + 1}. ${post}`).join('\n\n');
+            const content = posts.map((post: string, i: number) => `${i + 1}. ${post}`).join('\n\n');
 
             const filePath = path.join(__dirname, '../temp', `${order.orderId}_social_posts.txt`);
             await fs.mkdir(path.dirname(filePath), { recursive: true });
